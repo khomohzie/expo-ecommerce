@@ -3,12 +3,14 @@ import { useState } from "react";
 import { Alert } from "react-native";
 
 const useSocialAuth = () => {
-  const [isLoading, setIsLoading] = useState(false);
+  const [loadingStrategy, setLoadingStrategy] = useState<
+    "oauth_google" | "oauth_apple" | null
+  >(null);
 
   const { startSSOFlow } = useSSO();
 
   const handleSocialAuth = async (strategy: "oauth_google" | "oauth_apple") => {
-    setIsLoading(true);
+    setLoadingStrategy(strategy);
 
     try {
       const { createdSessionId, setActive } = await startSSOFlow({ strategy });
@@ -26,11 +28,11 @@ const useSocialAuth = () => {
         `Failed to sign in with ${provider}. Please try again.`
       );
     } finally {
-      setIsLoading(false);
+      setLoadingStrategy(null);
     }
   };
 
-  return { isLoading, handleSocialAuth };
+  return { loadingStrategy, handleSocialAuth };
 };
 
 export default useSocialAuth;
